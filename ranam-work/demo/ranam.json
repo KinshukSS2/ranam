@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "jobs": {
+    "error-docs": {
+      "command": ["node", "generate-docs.js"],
+      "inputs": ["generate-docs.js", "generated/errors.json"],
+      "outputs": ["generated/errors.md"]
+    },
+    "error-index": {
+      "command": ["node", "generate-index.js"],
+      "inputs": ["generate-index.js", "catalog/**"],
+      "outputs": ["generated/errors.json"]
+    }
+  }
+}
