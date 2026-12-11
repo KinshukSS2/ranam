@@ -14,7 +14,7 @@ From the repository root, with Node.js 20 or newer:
 node "ranam-work/demo/play.js"
 ```
 
-The demo uses a temporary copy. It changes a catalog entry, refreshes the generated index and docs, then makes a whitespace-only edit and shows that the docs generator gets skipped. [Watch the 15-second demo](launch/ranam-demo.mp4).
+The demo uses a temporary copy. It changes a catalog entry, refreshes the generated index and docs, then makes a whitespace-only edit and shows that the docs generator gets skipped.
 
 ## Use it in your repository
 
