@@ -1,0 +1,4 @@
+[
+  { "code": "not_found", "status": 404, "message": "Resource not found" },
+  { "code": "bad_request", "status": 400, "message": "Request was invalid" }
+]
