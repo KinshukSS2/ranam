@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "jobs": {
+    "error-docs": {
+      "signature": "742797c83779126fb1869cdf19b282bea0080b3fbe6e2af7e788bd9afff8f3ba",
+      "inputs": {
+        "generate-docs.js": "f662d3fd26bf9236f3447546a7ab01bf2e1e3e5ade073ac525e4a7620173ae7b",
+        "generated/errors.json": "070151f98fe2646767c0de98e33789f0264aef58c0033afe0a0ec1450063f89b"
+      },
+      "outputs": {
+        "generated/errors.md": "3dc1578f24d75d1b97f40d1e894b4090cf057b9f66cc0e8c0fa3cdb34af64118"
+      }
+    },
+    "error-index": {
+      "signature": "04a1f7f81058b60370e84771fbd48e738d33ba5cb759f08e7d5ec0756eaae6f0",
+      "inputs": {
+        "catalog/http.json": "a81a90be96eb6d4b595e31e7f54359927022c4fb4cb488c980827d9723878f8a",
+        "generate-index.js": "312ff26a657df59de84f09c00db66b4306061988fe4c4eb97ae2c08ba693b452"
+      },
+      "outputs": {
+        "generated/errors.json": "070151f98fe2646767c0de98e33789f0264aef58c0033afe0a0ec1450063f89b"
+      }
+    }
+  }
+}
