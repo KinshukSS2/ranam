@@ -1,0 +1,25 @@
+{
+  "name": "ranam",
+  "version": "0.1.0",
+  "description": "Find and refresh stale generated files in dependency order.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "ranam": "./bin/ranam.js"
+  },
+  "files": [
+    "bin/",
+    "lib/"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node test/cli.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KinshukSS2/ranam.git",
+    "directory": "ranam-work"
+  }
+}
