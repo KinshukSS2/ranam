@@ -171,3 +171,54 @@ test('rejects symlinks on declared paths', { skip: process.platform === 'win32' 
   await config({ a: job('link.txt', 'out.txt') });
   assert.match(run(['check']).stderr, /Symbolic links are unsupported/);
 });
+
+test('add declares a generator, refuses duplicates, and leaves the file untouched on invalid input', async (t) => {
+  const { root, run, read } = await fixture(t);
+  await rm(path.join(root, 'ranam.json'));
+  const added = run(['add', 'index', '--input', 'generate.mjs', '-i', 'source.txt', '--output', 'index.txt', '--', 'node', 'generate.mjs', 'source.txt', 'index.txt']);
+  assert.equal(added.status, 0, added.stderr);
+  assert.match(added.stdout, /Added index to ranam\.json/);
+  assert.deepEqual(JSON.parse(await read('ranam.json')), {
+    version: 1,
+    jobs: { index: job('source.txt', 'index.txt') },
+  });
+  assert.equal(run(['refresh']).status, 0);
+  assert.equal(run(['check']).status, 0);
+
+  const before = await read('ranam.json');
+  assert.match(run(['add', 'index', '-i', 'a', '-o', 'b', '--', 'node', 'x']).stderr, /Job already exists/);
+  assert.match(run(['add', 'docs', '-i', 'index.txt', '--', 'node', 'x']).stderr, /docs\.outputs must be a nonempty array/);
+  assert.match(run(['add', 'loop', '-i', 'index.txt', '-o', 'source.txt', '--', 'node', 'x']).stderr, /dependency cycle/);
+  assert.equal(await read('ranam.json'), before);
+  assert.match(run(['add', 'nocommand', '-i', 'a', '-o', 'b']).stderr, /Usage: ranam add/);
+});
+
+test('refresh --json reports what ran and what was skipped, with generator output kept off stdout', async (t) => {
+  const { run, config, write } = await fixture(t);
+  await write('noisy.mjs', `
+    import { readFile, writeFile } from 'node:fs/promises';
+    console.log('generator chatter');
+    await writeFile('out.txt', (await readFile('source.txt', 'utf8')).trim());
+  `);
+  await config({ noisy: { command: ['node', 'noisy.mjs'], inputs: ['noisy.mjs', 'source.txt'], outputs: ['out.txt'] } });
+  const first = run(['refresh', '--json']);
+  assert.equal(first.status, 0, first.stderr);
+  assert.deepEqual(JSON.parse(first.stdout), { version: 1, current: true, jobs: [{ name: 'noisy', action: 'ran' }] });
+  assert.match(first.stderr, /generator chatter/);
+  const second = JSON.parse(run(['refresh', '--json']).stdout);
+  assert.deepEqual(second.jobs, [{ name: 'noisy', action: 'skipped' }]);
+});
+
+test('a refresh left behind by a crashed process is cleared, a live one is respected', async (t) => {
+  const { root, run, write } = await fixture(t, { index: job('source.txt', 'index.txt') });
+  await mkdir(path.join(root, '.ranam-refresh'));
+  await write('.ranam-refresh/owner.json', JSON.stringify({ pid: 2 ** 22 + 12345, host: os.hostname() }));
+  const recovered = run(['refresh']);
+  assert.equal(recovered.status, 0, recovered.stderr);
+  assert.equal(run(['check']).status, 0);
+
+  await mkdir(path.join(root, '.ranam-refresh'));
+  await write('.ranam-refresh/owner.json', JSON.stringify({ pid: process.pid, host: os.hostname() }));
+  assert.match(run(['refresh']).stderr, /refresh is already active/);
+  await rm(path.join(root, '.ranam-refresh'), { recursive: true });
+});

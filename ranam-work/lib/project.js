@@ -1,4 +1,4 @@
-import { readFile, stat } from 'node:fs/promises';
+import { readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 export const CONFIG = 'ranam.json';
@@ -143,4 +143,31 @@ export function selectJobs(jobs, names) {
     include(job);
   }
   return jobs.filter((job) => selected.has(job));
+}
+
+/** Add a job to ranam.json, creating the file if needed. The file is left untouched if the result is invalid. */
+export async function addJob(cwd, name, spec) {
+  let root = null;
+  try {
+    root = await findRoot(cwd);
+  } catch (error) {
+    if (!error.message.startsWith('Could not find')) throw error;
+  }
+  const file = path.join(root ?? cwd, CONFIG);
+  const previous = root ? await readFile(file, 'utf8') : null;
+  const config = root ? await readJson(file) : { version: 1, jobs: {} };
+  if (!config || typeof config.jobs !== 'object' || Array.isArray(config.jobs)) {
+    throw new Error(`${CONFIG} must have a jobs object`);
+  }
+  if (Object.hasOwn(config.jobs, name)) throw new Error(`Job already exists: ${JSON.stringify(name)}`);
+  config.jobs[name] = spec;
+  await writeFile(file, JSON.stringify(config, null, 2) + '\n');
+  try {
+    await loadProject(root ?? cwd);
+  } catch (error) {
+    if (previous === null) await rm(file, { force: true });
+    else await writeFile(file, previous);
+    throw error;
+  }
+  return file;
 }
