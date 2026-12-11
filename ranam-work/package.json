@@ -1,9 +1,10 @@
 {
   "name": "ranam",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Find and refresh stale generated files in dependency order.",
   "type": "module",
   "license": "MIT",
+  "author": "KinshukSS2",
   "bin": {
     "ranam": "./bin/ranam.js"
   },
@@ -21,5 +22,17 @@
     "type": "git",
     "url": "git+https://github.com/KinshukSS2/ranam.git",
     "directory": "ranam-work"
-  }
+  },
+  "keywords": [
+    "codegen",
+    "generated-files",
+    "stale",
+    "ci",
+    "build",
+    "incremental",
+    "cli",
+    "zero-dependency"
+  ],
+  "homepage": "https://github.com/KinshukSS2/ranam/tree/main/ranam-work#readme",
+  "bugs": "https://github.com/KinshukSS2/ranam/issues"
 }

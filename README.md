@@ -23,12 +23,13 @@ Generated files are current.
 
 ## Use it on your own project
 
-Install the CLI from this checkout with `npm install -g ./ranam-work`. In your project's `ranam.json`, declare each generator's command, inputs, and outputs. Ranam uses overlapping paths to figure out which job runs first. See the [working configuration](ranam-work/demo/ranam.json).
+Install it with `npm install --save-dev ranam`. Declare each generator once with `npx ranam add <job> --input <path> --output <path> -- <command>`, or write `ranam.json` by hand. Ranam uses overlapping paths to figure out which job runs first. See the [working configuration](ranam-work/demo/ranam.json).
 
 | Command | When to use it |
 | --- | --- |
+| `ranam add <job>` | Declare a generator's inputs, outputs, and command in `ranam.json`. |
 | `ranam refresh` | Run stale generators and record the file hashes after each successful run. |
-| `ranam check` | Check the recorded hashes in CI. Exit code 1 means a job needs attention. |
+| `ranam check` | Check the recorded hashes in CI (`npx --yes ranam check`). Exit code 1 means a job needs attention. |
 | `ranam plan <job>` | See which files changed and which prerequisites need refreshing. |
 
 Commit the generated files and `ranam.lock.json` together so the next checkout can check freshness.

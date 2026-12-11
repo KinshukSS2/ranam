@@ -1,3 +1,13 @@
 node_modules/
 *.tgz
 .ranam-refresh/
+
+# Launch renders and the video tool's dependencies (large; keep them out of git)
+launch/film/node_modules/
+launch/printworks/
+launch/remix/
+launch/*-vertical.mp4
+launch/*-square.mp4
+launch/*-60s.mp4
+launch/ranam-night-shift.mp4
+launch/ranam-student-demo.mp4

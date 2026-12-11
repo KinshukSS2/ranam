@@ -18,13 +18,20 @@ The demo uses a temporary copy. It changes a catalog entry, refreshes the genera
 
 ## Use it in your repository
 
-Install from this checkout:
+Install it as a dev dependency:
 
 ```sh
-npm install -g "./ranam-work"
+npm install --save-dev ranam
 ```
 
-Create `ranam.json` in your repository. Give each job its existing generator command, its inputs, and its outputs. This example builds an index before generating docs from it:
+Declare each generator once with `ranam add`: its inputs, its outputs, and the command you already use. Put the command after `--`:
+
+```sh
+npx ranam add index --input scripts/build-index.mjs --input "catalog/**" --output generated/errors.json -- node scripts/build-index.mjs
+npx ranam add docs --input scripts/build-docs.mjs --input generated/errors.json --output generated/errors.md -- node scripts/build-docs.mjs
+```
+
+That writes `ranam.json`. You can also edit it by hand. This is the same configuration:
 
 ```json
 {
@@ -53,9 +60,15 @@ Commit `ranam.json`, `ranam.lock.json`, and the generated files together. To ins
 
 ## CI
 
-Run `ranam check` after checkout. It returns **0** if all selected jobs are current, **1** if any needs attention, and **2** for an invocation, configuration, or filesystem error. Both `check` and `plan` support `--json` for machine-readable results.
+Run `ranam check` after checkout. It returns **0** if all selected jobs are current, **1** if any needs attention, and **2** for an invocation, configuration, or filesystem error. `check`, `plan`, and `refresh` support `--json` for machine-readable results.
 
-[GitHub Actions example](examples/github-actions.yml) checks the included demo. In your own workflow, use your application's configuration directory as the working directory and point the check at your packaged or vendored Ranam CLI.
+In your own workflow, add one step. It only reads files and receipts, so your generators don't need to be installed:
+
+```yaml
+- run: npx --yes ranam check
+```
+
+The [GitHub Actions example](examples/github-actions.yml) checks the included demo.
 
 ## How receipts work
 
@@ -63,7 +76,7 @@ Run `ranam check` after checkout. It returns **0** if all selected jobs are curr
 - A job depends on every other job whose declared outputs overlap its inputs. Ranam rejects dependency cycles and outputs claimed by multiple jobs. Match the spelling and case of your file paths and use regular files and directories.
 - Include the generator scripts, templates, configuration, and dependency lockfiles your generators read. Ranam hashes file contents and the declared command. Pin tool versions separately and keep line endings consistent across clones.
 - `refresh` runs declared argument arrays from the directory containing `ranam.json`, with the current environment and with shell expansion disabled. Treat generator commands as repository code. Keep `check` in CI when you only need drift detection.
-- Each job earns a receipt after a successful exit, with stable inputs and all outputs present. If a refresh fails, completed jobs keep their receipts and the failed job remains stale. Fix the cause and run `ranam refresh` again. If a killed process leaves `.ranam-refresh/`, remove that directory once the generator has stopped.
+- Each job earns a receipt after a successful exit, with stable inputs and all outputs present. If a refresh fails, completed jobs keep their receipts and the failed job remains stale. Fix the cause and run `ranam refresh` again. If a refresh is killed, the next one clears the leftover `.ranam-refresh/` directory automatically once the old process is gone.
 - Receipts cover declared files and commands. For a reproducibility audit, run the generators in a clean, pinned environment and compare the outputs.
 
 ## Develop
